@@ -1,0 +1,176 @@
+---
+title: "Configuration reference"
+sidebarTitle: "docsy.yaml"
+description: "Complete reference for the docsy.yaml configuration file."
+---
+
+Docsy is configured through a `docsy.yaml` file in the root of your repository. This page documents every available option.
+
+## Minimal configuration
+
+```yaml docsy.yaml
+version: 1
+
+output:
+  directory: docs
+  format: mdx
+
+sources:
+  - path: src
+```
+
+## Full example
+
+```yaml docsy.yaml
+version: 1
+
+output:
+  directory: docs
+  format: mdx
+  clean: false
+
+sources:
+  - path: src
+    include:
+      - "**/*.ts"
+      - "**/*.py"
+    exclude:
+      - "**/*.test.ts"
+      - "**/__mocks__/**"
+  - path: lib
+    include:
+      - "**/*.go"
+
+generation:
+  mode: pull-request
+  branch_prefix: docsy/
+  commit_message: "docs: update generated documentation"
+
+style:
+  guide: .docsy/style-guide.md
+  templates: .docsy/templates/
+
+context:
+  max_depth: 3
+  include_imports: true
+```
+
+## Reference
+
+### `version`
+
+<ResponseField name="version" type="integer" required>
+  The configuration file version. Currently only `1` is supported.
+</ResponseField>
+
+---
+
+### `output`
+
+Controls where and how Docsy writes generated documentation.
+
+<ResponseField name="output.directory" type="string" required>
+  The directory where generated documentation is written, relative to the repository root.
+
+  Example: `docs`
+</ResponseField>
+
+<ResponseField name="output.format" type="string" default="mdx">
+  The output format for generated documentation files.
+
+  Supported values: `mdx`, `md`
+</ResponseField>
+
+<ResponseField name="output.clean" type="boolean" default="false">
+  When `true`, Docsy removes documentation files that no longer correspond to any source file. Use with caution - this deletes files from your output directory.
+</ResponseField>
+
+---
+
+### `sources`
+
+Defines which files Docsy should analyze. You can specify multiple source entries.
+
+<ResponseField name="sources[].path" type="string" required>
+  The directory to scan for source files, relative to the repository root.
+
+  Example: `src`
+</ResponseField>
+
+<ResponseField name="sources[].include" type="string[]">
+  Glob patterns for files to include. If omitted, all supported file types in the path are included.
+
+  Example: `["**/*.ts", "**/*.tsx"]`
+</ResponseField>
+
+<ResponseField name="sources[].exclude" type="string[]">
+  Glob patterns for files to exclude from documentation generation.
+
+  Example: `["**/*.test.ts", "**/*.spec.ts", "**/fixtures/**"]`
+</ResponseField>
+
+---
+
+### `generation`
+
+Controls how Docsy delivers generated documentation.
+
+<ResponseField name="generation.mode" type="string" default="pull-request">
+  How Docsy delivers generated docs.
+
+  - `pull-request` - Docsy opens a pull request with the generated documentation.
+  - `commit` - Docsy commits directly to the configured branch.
+</ResponseField>
+
+<ResponseField name="generation.branch_prefix" type="string" default="docsy/">
+  The prefix for branches Docsy creates when `mode` is `pull-request`.
+
+  Example: `docsy/`
+</ResponseField>
+
+<ResponseField name="generation.commit_message" type="string" default="docs: update generated documentation">
+  The commit message Docsy uses when committing generated documentation.
+</ResponseField>
+
+---
+
+### `style`
+
+Points Docsy to your custom style guide and templates.
+
+<ResponseField name="style.guide" type="string">
+  Path to a Markdown file containing your writing style guide. Docsy's AI follows the conventions defined in this file when generating documentation.
+
+  Example: `.docsy/style-guide.md`
+</ResponseField>
+
+<ResponseField name="style.templates" type="string">
+  Path to a directory containing custom templates for generated documentation.
+
+  Example: `.docsy/templates/`
+</ResponseField>
+
+---
+
+### `context`
+
+Controls how much surrounding context Docsy reads when analyzing changed files.
+
+<ResponseField name="context.max_depth" type="integer" default="3">
+  How many levels of imports and dependencies Docsy follows when gathering context for a changed file. Higher values produce more accurate documentation but increase processing time.
+</ResponseField>
+
+<ResponseField name="context.include_imports" type="boolean" default="true">
+  Whether Docsy reads imported modules and type definitions to understand the changed code.
+</ResponseField>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Templates" icon="file-code" href="/configuration/templates">
+    Customize the structure of generated documentation.
+  </Card>
+  <Card title="Style guide" icon="pen-fancy" href="/configuration/style-guide">
+    Define writing conventions for Docsy to follow.
+  </Card>
+</CardGroup>

@@ -1,97 +1,85 @@
 ---
 title: "Introduction"
-description: "Welcome to the new home for your documentation"
+description: "Docsy is an AI-powered documentation generation tool that automatically creates and updates docs based on your code changes."
 ---
 
-## Setting up
+## What is Docsy?
 
-Get your documentation site up and running in minutes.
+Docsy watches your codebase for changes and automatically generates accurate, up-to-date documentation. When you push a commit, open a pull request, or merge a branch, Docsy analyzes the diff and produces documentation that reflects exactly what changed.
+
+No more stale docs. No more manual syncing between code and documentation.
 
 <Card
-  title="Start here"
+  title="Get started"
   icon="rocket"
   href="/quickstart"
   horizontal
 >
-  Follow our three step quickstart guide.
+  Set up Docsy for your project in a few steps.
 </Card>
 
-## Make it yours
+## How it works
 
-Design a docs site that looks great and empowers your users.
+Docsy integrates directly into your development workflow.
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
+<Steps>
+  <Step title="Connect your repository">
+    Link your GitHub repository to Docsy. Docsy monitors branches and pull requests for changes.
+  </Step>
+  <Step title="Docsy analyzes your changes">
+    When code changes are detected, Docsy's AI reads the diff, understands the context, and determines what documentation needs to be created or updated.
+  </Step>
+  <Step title="Documentation is generated">
+    Docsy produces clear, well-structured documentation and opens a pull request or commits directly to your docs, depending on your configuration.
+  </Step>
+</Steps>
 
-## Create beautiful pages
-
-Everything you need to create world-class documentation.
+## Key features
 
 <Columns cols={2}>
   <Card
-    title="Write with MDX"
+    title="Change-based generation"
+    icon="code-compare"
+    href="/how-it-works"
+  >
+    Docsy detects code changes and generates documentation that reflects the actual diff, not the entire codebase.
+  </Card>
+  <Card
+    title="GitHub integration"
+    icon="github"
+    href="/integrations/github"
+  >
+    Connect your repos and let Docsy work within your existing pull request workflow.
+  </Card>
+  <Card
+    title="Configurable output"
+    icon="sliders"
+    href="/configuration/docsy-config"
+  >
+    Control what Docsy documents, where output goes, and how it formats content.
+  </Card>
+  <Card
+    title="Custom style guides"
     icon="pen-fancy"
-    href="/essentials/markdown"
+    href="/configuration/style-guide"
   >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+    Define your own writing conventions and Docsy follows them consistently.
   </Card>
 </Columns>
 
-## Need inspiration?
+## Next steps
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="play" href="/quickstart">
+    Set up Docsy for your project.
+  </Card>
+  <Card title="How it works" icon="gears" href="/how-it-works">
+    Understand the generation pipeline in detail.
+  </Card>
+  <Card title="Configuration" icon="wrench" href="/configuration/docsy-config">
+    Customize Docsy to fit your workflow.
+  </Card>
+  <Card title="CI/CD" icon="rotate" href="/integrations/ci-cd">
+    Run Docsy as part of your continuous integration pipeline.
+  </Card>
+</CardGroup>

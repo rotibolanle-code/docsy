@@ -1,0 +1,123 @@
+---
+title: "CI/CD integration"
+description: "Run Docsy as part of your continuous integration and deployment pipeline."
+---
+
+You can run Docsy as a step in your CI/CD pipeline to generate documentation on every build, validate that docs are up to date, or gate deployments on documentation coverage.
+
+## GitHub Actions
+
+Add Docsy to your GitHub Actions workflow with the official action:
+
+```yaml .github/workflows/docs.yml
+name: Generate docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docsy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate documentation
+        uses: docsy-dev/docsy-action@v1
+        with:
+          api_key: ${{ secrets.DOCSY_API_KEY }}
+          config: docsy.yaml
+```
+
+### Action inputs
+
+| Input | Required | Description |
+|-------|----------|-------------|
+| `api_key` | Yes | Your Docsy API key (store as a repository secret) |
+| `config` | No | Path to `docsy.yaml` (defaults to `docsy.yaml` in the repo root) |
+| `mode` | No | Override the generation mode: `pull-request` or `commit` |
+| `dry_run` | No | Set to `true` to preview changes without writing files |
+
+### Action outputs
+
+| Output | Description |
+|--------|-------------|
+| `files_generated` | Number of documentation files created or updated |
+| `files_removed` | Number of documentation files removed |
+| `pr_url` | URL of the created pull request (only in `pull-request` mode) |
+
+## Validating documentation freshness
+
+Use Docsy in `dry_run` mode to check whether documentation is up to date. This is useful as a CI check that fails when code changes lack corresponding doc updates.
+
+```yaml .github/workflows/docs-check.yml
+name: Check docs freshness
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check documentation is up to date
+        uses: docsy-dev/docsy-action@v1
+        with:
+          api_key: ${{ secrets.DOCSY_API_KEY }}
+          dry_run: true
+
+      - name: Fail if docs are stale
+        if: steps.docsy.outputs.files_generated > 0
+        run: |
+          echo "Documentation is out of date. Run Docsy to update."
+          exit 1
+```
+
+## Generic CI/CD
+
+For CI systems other than GitHub Actions, use the Docsy CLI directly:
+
+```bash
+# Install the Docsy CLI
+npm install -g @docsy/cli
+
+# Generate documentation
+docsy generate --api-key $DOCSY_API_KEY
+
+# Dry run to check for pending doc updates
+docsy generate --api-key $DOCSY_API_KEY --dry-run
+```
+
+### CLI options
+
+| Flag | Description |
+|------|-------------|
+| `--api-key` | Your Docsy API key |
+| `--config` | Path to `docsy.yaml` (defaults to `docsy.yaml`) |
+| `--dry-run` | Preview changes without writing files |
+| `--output-format` | Override output format: `mdx` or `md` |
+| `--verbose` | Show detailed processing output |
+
+## API key
+
+Generate an API key from the Docsy dashboard under **Settings > API keys**. Store this key as a secret in your CI environment - never commit it to your repository.
+
+<Warning>
+  Your API key grants access to the Docsy generation service. Rotate the key immediately if it is exposed.
+</Warning>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="GitHub integration" icon="github" href="/integrations/github">
+    Configure Docsy's native GitHub integration.
+  </Card>
+  <Card title="Configuration" icon="wrench" href="/configuration/docsy-config">
+    Customize generation settings in `docsy.yaml`.
+  </Card>
+</CardGroup>

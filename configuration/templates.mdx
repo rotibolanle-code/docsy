@@ -1,0 +1,134 @@
+---
+title: "Templates"
+description: "Customize the structure and format of documentation that Docsy generates."
+---
+
+Templates let you control the structure of generated documentation. Docsy uses sensible defaults, but you can override them with custom templates to match your project's documentation conventions.
+
+## Template directory
+
+Create a `.docsy/templates/` directory in your repository and reference it in your `docsy.yaml`:
+
+```yaml docsy.yaml
+style:
+  templates: .docsy/templates/
+```
+
+## Available templates
+
+Docsy looks for the following template files. If a template is not found, Docsy uses its built-in default.
+
+| Template file | Used for |
+|--------------|----------|
+| `function.mdx` | Individual function or method documentation |
+| `class.mdx` | Class and type documentation |
+| `module.mdx` | Module or file-level overview documentation |
+| `api-endpoint.mdx` | REST API endpoint documentation |
+| `changelog.mdx` | Change summary entries |
+
+## Template syntax
+
+Templates use Mustache-style placeholders that Docsy fills in during generation.
+
+### Function template example
+
+```mdx .docsy/templates/function.mdx
+## `{{name}}`
+
+{{description}}
+
+{{#parameters}}
+### Parameters
+
+| Name | Type | Description |
+|------|------|-------------|
+{{#each}}
+| `{{name}}` | `{{type}}` | {{description}} |
+{{/each}}
+{{/parameters}}
+
+{{#returns}}
+### Returns
+
+`{{type}}` - {{description}}
+{{/returns}}
+
+{{#examples}}
+### Example
+
+```{{language}}
+{{code}}
+```
+{{/examples}}
+```
+
+### Module template example
+
+```mdx .docsy/templates/module.mdx
+---
+title: "{{module_name}}"
+description: "{{description}}"
+---
+
+{{overview}}
+
+{{#exports}}
+## Exports
+
+{{#each}}
+- [`{{name}}`](#{{anchor}}) - {{summary}}
+{{/each}}
+{{/exports}}
+```
+
+## Template variables
+
+### Common variables
+
+These variables are available in all templates:
+
+| Variable | Description |
+|----------|-------------|
+| `{{name}}` | The name of the documented element |
+| `{{description}}` | AI-generated description |
+| `{{file_path}}` | Source file path relative to repository root |
+| `{{language}}` | Programming language of the source |
+
+### Function-specific variables
+
+| Variable | Description |
+|----------|-------------|
+| `{{parameters}}` | List of function parameters |
+| `{{returns}}` | Return type and description |
+| `{{examples}}` | Generated usage examples |
+| `{{throws}}` | Exceptions the function may raise |
+
+### Class-specific variables
+
+| Variable | Description |
+|----------|-------------|
+| `{{properties}}` | List of class properties |
+| `{{methods}}` | List of class methods |
+| `{{extends}}` | Parent class or interface |
+| `{{implements}}` | Implemented interfaces |
+
+## Tips
+
+<Tip>
+  Start with Docsy's default output and create custom templates only for the elements where you need a different structure.
+</Tip>
+
+- Keep templates focused. Each template should handle one type of documentation element.
+- Use the `{{#section}}...{{/section}}` conditional blocks to handle optional content gracefully.
+- Test template changes by running a full regeneration from the Docsy dashboard.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Style guide" icon="pen-fancy" href="/configuration/style-guide">
+    Define writing conventions for generated content.
+  </Card>
+  <Card title="Configuration reference" icon="wrench" href="/configuration/docsy-config">
+    See all `docsy.yaml` options.
+  </Card>
+</CardGroup>

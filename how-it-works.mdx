@@ -1,0 +1,93 @@
+---
+title: "How it works"
+description: "Understand how Docsy detects changes, analyzes code, and generates documentation."
+---
+
+Docsy's documentation generation pipeline runs every time a relevant code change is detected in your repository. This page explains each stage of the process.
+
+## The generation pipeline
+
+<Steps>
+  <Step title="Change detection">
+    Docsy monitors your repository for events: pushes to monitored branches, pull request creation, and pull request updates. When a relevant event occurs, Docsy retrieves the diff.
+
+    Only files matching your configured `sources` patterns are processed. Everything else is ignored.
+  </Step>
+
+  <Step title="Diff analysis">
+    Docsy parses the diff to understand what changed:
+    - **Added files** are analyzed in full to generate new documentation.
+    - **Modified files** are analyzed in context, focusing on what changed relative to the previous version.
+    - **Deleted files** trigger removal of corresponding documentation entries.
+    - **Renamed files** update references in existing docs.
+  </Step>
+
+  <Step title="Context gathering">
+    For each changed file, Docsy reads surrounding context to produce accurate documentation. This includes:
+    - Import statements and dependencies
+    - Type definitions and interfaces referenced by the changed code
+    - Existing documentation in the same module
+    - Your project's style guide and template configurations
+  </Step>
+
+  <Step title="Documentation generation">
+    Docsy's AI model generates documentation for each changed component. The output follows your configured templates and style guide. Generated content includes:
+    - Descriptions of new or changed functions, classes, and modules
+    - Parameter and return type documentation
+    - Usage examples where appropriate
+    - Updated cross-references between related documentation pages
+  </Step>
+
+  <Step title="Output delivery">
+    Depending on your `generation.mode` setting, Docsy delivers the generated documentation:
+    - **pull-request**: Opens a new PR (or updates an existing one) with the generated docs.
+    - **commit**: Commits directly to the configured output branch.
+  </Step>
+</Steps>
+
+## What Docsy analyzes
+
+Docsy focuses on the structural and behavioral aspects of your code:
+
+| Element | What Docsy documents |
+|---------|---------------------|
+| Functions and methods | Purpose, parameters, return values, exceptions |
+| Classes and types | Purpose, properties, relationships |
+| Modules and files | Overview, exports, role within the project |
+| API endpoints | Routes, request/response schemas, authentication |
+| Configuration changes | New options, changed defaults, deprecated fields |
+
+## Language support
+
+Docsy supports documentation generation for the following languages:
+
+- **TypeScript / JavaScript** - Functions, classes, interfaces, React components
+- **Python** - Functions, classes, modules, decorators
+- **Go** - Functions, types, interfaces, packages
+- **Rust** - Functions, structs, traits, modules
+- **Java** - Classes, interfaces, methods, annotations
+
+<Note>
+  Docsy uses language-specific parsers to understand code structure. The AI model then generates human-readable documentation from the parsed output.
+</Note>
+
+## Incremental vs. full generation
+
+By default, Docsy operates in **incremental mode** - it only generates documentation for what changed. This keeps pull requests focused and review cycles short.
+
+You can trigger a **full generation** from the Docsy dashboard if you need to regenerate all documentation from scratch. This is useful when:
+
+- You change your templates or style guide significantly
+- You onboard an existing project for the first time
+- You want to rebuild all docs after a major refactor
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="wrench" href="/configuration/docsy-config">
+    Control what Docsy documents and how.
+  </Card>
+  <Card title="Custom rules" icon="list-check" href="/advanced/custom-rules">
+    Add project-specific rules for documentation generation.
+  </Card>
+</CardGroup>

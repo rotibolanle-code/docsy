@@ -1,0 +1,135 @@
+---
+title: "Troubleshooting"
+description: "Diagnose and resolve common issues with Docsy."
+---
+
+This page covers common issues and their solutions. If you do not find your issue here, contact [support@docsy.dev](mailto:support@docsy.dev).
+
+## Configuration issues
+
+<AccordionGroup>
+  <Accordion title="Docsy is not generating any documentation">
+    Check the following:
+
+    1. Your `docsy.yaml` file is committed to the default branch of your repository.
+    2. The `sources` section includes paths and patterns that match your source files.
+    3. The repository is connected and active in the Docsy dashboard.
+
+    Run a test by making a small change to a file that matches your `sources` patterns and pushing it.
+  </Accordion>
+
+  <Accordion title="Docsy is documenting files I want to exclude">
+    Add `exclude` patterns to your source configuration:
+
+    ```yaml docsy.yaml
+    sources:
+      - path: src
+        include:
+          - "**/*.ts"
+        exclude:
+          - "**/*.test.ts"
+          - "**/*.spec.ts"
+          - "**/fixtures/**"
+          - "**/__mocks__/**"
+    ```
+
+    You can also use [custom rules](/advanced/custom-rules) to skip documentation for specific directories.
+  </Accordion>
+
+  <Accordion title="Configuration changes are not taking effect">
+    Docsy reads `docsy.yaml` from the default branch of your repository. If you updated the config on a feature branch, merge it to the default branch first.
+
+    After updating the config, the new settings apply on the next push event. To apply changes retroactively, trigger a full regeneration from the Docsy dashboard.
+  </Accordion>
+</AccordionGroup>
+
+## Generation quality
+
+<AccordionGroup>
+  <Accordion title="Generated documentation is too generic">
+    Improve output quality by:
+
+    1. **Adding a style guide** - Specific writing instructions produce more targeted documentation. See [Style guide](/configuration/style-guide).
+    2. **Increasing context depth** - Set `context.max_depth` to a higher value so Docsy reads more surrounding code:
+        ```yaml
+        context:
+          max_depth: 5
+          include_imports: true
+        ```
+    3. **Using custom rules** - Add domain-specific instructions for parts of your codebase. See [Custom rules](/advanced/custom-rules).
+  </Accordion>
+
+  <Accordion title="Docsy is not including usage examples">
+    Docsy generates examples when it has enough context to produce realistic ones. You can encourage example generation by:
+
+    1. Adding a rule that requires examples for specific files or directories.
+    2. Including test files in your `sources` so Docsy can reference them as example patterns.
+    3. Adding explicit instructions in your style guide:
+        ```markdown
+        ## Examples
+        Always include at least one usage example for public functions.
+        Use realistic parameter values from the project domain.
+        ```
+  </Accordion>
+
+  <Accordion title="Documentation has incorrect parameter types">
+    Docsy infers types from your code. If types are missing or incorrect:
+
+    1. Add type annotations to your source code - this is the most reliable fix.
+    2. Ensure `context.include_imports` is `true` so Docsy can resolve imported types.
+    3. Check that type definition files (`.d.ts`, `.pyi`) are not excluded by your `sources` patterns.
+  </Accordion>
+</AccordionGroup>
+
+## GitHub integration
+
+<AccordionGroup>
+  <Accordion title="Pull requests are not being created">
+    Verify that:
+
+    1. Docsy has **write** access to pull requests in your repository settings.
+    2. `generation.mode` is set to `pull-request` in `docsy.yaml`.
+    3. No branch protection rules prevent Docsy from creating branches with the configured `branch_prefix`.
+    4. The repository is not archived or read-only.
+  </Accordion>
+
+  <Accordion title="Docsy PR conflicts with my branch">
+    Docsy creates PRs targeting the same base branch as your source change. If there are merge conflicts:
+
+    1. Merge or rebase the Docsy branch with the latest changes from the base branch.
+    2. Alternatively, close the Docsy PR and push a new change to trigger regeneration.
+  </Accordion>
+
+  <Accordion title="I disconnected and reconnected my repository">
+    After reconnecting, Docsy treats the repository as new. Trigger a full regeneration from the Docsy dashboard to rebuild all documentation.
+  </Accordion>
+</AccordionGroup>
+
+## CI/CD
+
+<AccordionGroup>
+  <Accordion title="GitHub Action fails with authentication error">
+    Verify that:
+
+    1. Your `DOCSY_API_KEY` secret is set correctly in the repository settings.
+    2. The API key has not been revoked or expired. Check **Settings > API keys** in the Docsy dashboard.
+    3. The key is referenced correctly in your workflow: `${{ secrets.DOCSY_API_KEY }}`.
+  </Accordion>
+
+  <Accordion title="Dry run reports stale docs but files look correct">
+    Docsy compares the current documentation against what it would generate for the latest code. Differences can occur when:
+
+    1. You manually edited a Docsy-generated file.
+    2. Your style guide or templates changed since the last generation.
+    3. Docsy's AI model was updated, producing slightly different output.
+
+    Run a full generation to bring docs in sync.
+  </Accordion>
+</AccordionGroup>
+
+## Getting help
+
+If you cannot resolve your issue:
+
+1. Check the Docsy dashboard for error logs under **Activity > Logs**.
+2. Email [support@docsy.dev](mailto:support@docsy.dev) with your repository name and a description of the issue.
