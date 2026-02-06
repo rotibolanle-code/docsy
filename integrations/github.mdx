@@ -1,0 +1,128 @@
+---
+title: "GitHub integration"
+description: "Configure how Docsy connects to your GitHub repositories and interacts with your workflow."
+---
+
+Docsy integrates with GitHub to monitor your repositories for code changes and deliver generated documentation through pull requests or direct commits.
+
+## Connecting a repository
+
+1. Sign in to the [Docsy dashboard](https://dashboard.docsy.dev) with your GitHub account.
+2. Click **Add repository** and select the repository you want to connect.
+3. Authorize Docsy with the requested permissions.
+
+Docsy requires the following GitHub permissions:
+
+| Permission | Purpose |
+|-----------|---------|
+| **Read** access to code | Analyze source files and diffs |
+| **Read/Write** access to pull requests | Create and update documentation PRs |
+| **Read** access to metadata | Identify branches, commits, and repository settings |
+
+## Events Docsy monitors
+
+Once connected, Docsy listens for the following GitHub events:
+
+### Push events
+
+When you push commits to a monitored branch, Docsy analyzes the changed files and generates documentation for any relevant changes.
+
+```yaml docsy.yaml
+# Control which branches trigger generation
+generation:
+  branches:
+    - main
+    - develop
+```
+
+If no `branches` are specified, Docsy monitors only the default branch.
+
+### Pull request events
+
+When a pull request is opened or updated, Docsy can generate documentation for the changes in that PR. This allows you to review docs alongside code changes.
+
+```yaml docsy.yaml
+generation:
+  on_pull_request: true
+```
+
+When enabled, Docsy adds a comment to the PR with a summary of the documentation changes and links to the generated files.
+
+## Delivery modes
+
+### Pull request mode
+
+In `pull-request` mode, Docsy creates a separate PR with the generated documentation:
+
+```yaml docsy.yaml
+generation:
+  mode: pull-request
+  branch_prefix: docsy/
+```
+
+- Docsy creates a branch named `docsy/<source-branch>` with the generated docs.
+- A pull request is opened targeting the same base branch as the source change.
+- If a Docsy PR already exists for the same source branch, it is updated instead of creating a new one.
+
+<Tip>Pull request mode is recommended for teams that want to review documentation changes before merging.</Tip>
+
+### Commit mode
+
+In `commit` mode, Docsy commits documentation directly to the configured branch:
+
+```yaml docsy.yaml
+generation:
+  mode: commit
+```
+
+- Docsy commits generated docs to the same branch where the code change was pushed.
+- The commit uses the message defined in `generation.commit_message`.
+
+<Warning>Commit mode skips the review step. Use this only if you are confident in Docsy's output or have other review processes in place.</Warning>
+
+## Repository settings
+
+You can configure repository-specific settings from the Docsy dashboard:
+
+- **Enable/Disable** - Temporarily pause documentation generation without disconnecting the repository.
+- **Branch filters** - Choose which branches trigger documentation generation.
+- **Notification preferences** - Control where Docsy sends status updates (PR comments, dashboard notifications).
+
+## Multiple repositories
+
+Docsy supports connecting multiple repositories from the same GitHub organization. Each repository has its own `docsy.yaml` configuration, so you can customize documentation settings per project.
+
+To manage connected repositories, go to **Settings > Repositories** in the Docsy dashboard.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Docsy is not detecting my pushes">
+    Verify that:
+    1. The repository is connected in the Docsy dashboard and shows as **Active**.
+    2. The branch you pushed to is included in `generation.branches` (or you have no branch filter, which defaults to the default branch).
+    3. The changed files match your `sources` patterns in `docsy.yaml`.
+  </Accordion>
+
+  <Accordion title="Docsy PR was not created">
+    Check that:
+    1. Docsy has **write** access to pull requests for the repository.
+    2. The `docsy.yaml` file exists on the default branch.
+    3. There are no branch protection rules preventing Docsy from creating branches.
+  </Accordion>
+
+  <Accordion title="I want to regenerate docs for an existing PR">
+    Add a comment with `/docsy regenerate` on the pull request. Docsy will re-analyze the changes and update the documentation.
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="CI/CD integration" icon="rotate" href="/integrations/ci-cd">
+    Run Docsy in your CI/CD pipeline.
+  </Card>
+  <Card title="Configuration" icon="wrench" href="/configuration/docsy-config">
+    Customize Docsy for your repository.
+  </Card>
+</CardGroup>

@@ -1,0 +1,127 @@
+---
+title: "Custom rules"
+description: "Add project-specific rules to control how Docsy generates documentation for your codebase."
+---
+
+Custom rules let you give Docsy project-specific instructions that go beyond what the style guide covers. Use rules to handle domain-specific patterns, enforce documentation standards, or customize output for particular parts of your codebase.
+
+## Defining rules
+
+Add a `rules` section to your `docsy.yaml`:
+
+```yaml docsy.yaml
+rules:
+  - name: document-api-errors
+    description: "Always document possible error responses for API handler functions."
+    match:
+      pattern: "**/handlers/**"
+    instructions: |
+      For every API handler function, include a section listing possible error
+      responses with their HTTP status codes and conditions that trigger them.
+
+  - name: skip-internal-helpers
+    description: "Do not generate documentation for internal helper functions."
+    match:
+      pattern: "**/internal/**"
+    instructions: |
+      Skip documentation generation for functions in internal directories.
+      These are implementation details not intended for external consumers.
+```
+
+## Rule structure
+
+<ResponseField name="rules[].name" type="string" required>
+  A unique identifier for the rule. Used in logs and the dashboard to identify which rules were applied.
+</ResponseField>
+
+<ResponseField name="rules[].description" type="string">
+  A human-readable description of what the rule does. Displayed in the Docsy dashboard.
+</ResponseField>
+
+<ResponseField name="rules[].match.pattern" type="string" required>
+  A glob pattern that determines which files this rule applies to. Only files matching the pattern are affected.
+
+  Examples: `"**/api/**"`, `"src/models/*.ts"`, `"**/*.py"`
+</ResponseField>
+
+<ResponseField name="rules[].instructions" type="string" required>
+  Natural language instructions that Docsy's AI follows when generating documentation for matching files. Be specific and direct.
+</ResponseField>
+
+## Example rules
+
+### Require examples for public functions
+
+```yaml
+rules:
+  - name: require-examples
+    description: "Include usage examples for all public functions."
+    match:
+      pattern: "src/public/**"
+    instructions: |
+      Every public function must have at least one usage example in its
+      documentation. The example should show a realistic call with actual
+      parameter values and the expected return value.
+```
+
+### Document database models with schema details
+
+```yaml
+rules:
+  - name: model-schemas
+    description: "Include database schema details for model classes."
+    match:
+      pattern: "**/models/**"
+    instructions: |
+      For each model class, include a table listing all fields with their
+      database column name, type, and any constraints (nullable, unique, default).
+      Note any indexes defined on the model.
+```
+
+### Suppress documentation for generated code
+
+```yaml
+rules:
+  - name: skip-generated
+    description: "Do not document auto-generated code."
+    match:
+      pattern: "**/*.generated.*"
+    instructions: |
+      Skip documentation generation entirely. Add a note in the module overview
+      that this file is auto-generated and should not be edited directly.
+```
+
+### Custom format for React components
+
+```yaml
+rules:
+  - name: react-component-docs
+    description: "Document React components with props tables and usage."
+    match:
+      pattern: "src/components/**/*.tsx"
+    instructions: |
+      For each React component:
+      1. Start with a 1-2 sentence description of what the component renders.
+      2. Include a props table with name, type, required/optional, default, and description.
+      3. Show a minimal usage example with JSX.
+      4. Note any required context providers or wrapper components.
+```
+
+## Rule priority
+
+When multiple rules match the same file, all matching rules are applied. If rules contain conflicting instructions, the rule listed last in `docsy.yaml` takes precedence.
+
+<Tip>
+  Keep rules focused on specific patterns. Broad instructions belong in your style guide; rules are for targeted overrides.
+</Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Style guide" icon="pen-fancy" href="/configuration/style-guide">
+    Define global writing conventions.
+  </Card>
+  <Card title="Troubleshooting" icon="wrench" href="/advanced/troubleshooting">
+    Diagnose and resolve common issues.
+  </Card>
+</CardGroup>

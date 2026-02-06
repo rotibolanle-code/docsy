@@ -1,0 +1,121 @@
+---
+title: "Style guide"
+description: "Define writing conventions that Docsy follows when generating documentation."
+---
+
+A style guide tells Docsy how to write. You define your preferred tone, terminology, formatting rules, and conventions, and Docsy's AI follows them when generating documentation.
+
+## Setting up a style guide
+
+Create a Markdown file with your writing conventions and reference it in `docsy.yaml`:
+
+```yaml docsy.yaml
+style:
+  guide: .docsy/style-guide.md
+```
+
+## What to include
+
+Your style guide can cover any aspect of writing. Docsy interprets the guide as instructions for its AI model. Here are common sections to include.
+
+### Tone and voice
+
+```markdown .docsy/style-guide.md
+## Tone
+
+- Use active voice and second person ("you").
+- Be direct and concise. One idea per sentence.
+- Avoid jargon unless the target audience expects it.
+- Do not use filler phrases like "simply" or "just".
+```
+
+### Terminology
+
+Define project-specific terms so Docsy uses them consistently:
+
+```markdown .docsy/style-guide.md
+## Terminology
+
+- Use "repository" not "repo".
+- Use "pull request" not "PR" or "merge request".
+- Refer to the product as "Docsy", never "the Docsy tool" or "Docsy AI".
+- Use "generate" for creating new docs, "update" for modifying existing docs.
+```
+
+### Formatting rules
+
+```markdown .docsy/style-guide.md
+## Formatting
+
+- Use sentence case for headings.
+- Use code formatting for: file names, function names, CLI commands, and config values.
+- Use bold for UI elements: Click **Settings**.
+- Always include language identifiers in fenced code blocks.
+```
+
+### Content structure
+
+```markdown .docsy/style-guide.md
+## Structure
+
+- Start each function description with a verb (e.g., "Calculates the total", "Returns a list").
+- Include parameter descriptions for all public functions.
+- Add a "Returns" section for any function with a non-void return type.
+- Keep descriptions under 3 sentences unless the function is particularly complex.
+```
+
+## Full example
+
+```markdown .docsy/style-guide.md
+# Documentation style guide
+
+## Tone
+- Write in active voice, second person.
+- Be concise and direct.
+- Assume the reader is a developer familiar with the language.
+
+## Terminology
+- Use "repository" not "repo".
+- Use "endpoint" not "route" for API documentation.
+- Capitalize product names: TypeScript, Python, GitHub.
+
+## Formatting
+- Use sentence case for all headings.
+- Wrap code references in backticks: `functionName`, `config.yaml`.
+- Use fenced code blocks with language identifiers.
+
+## Functions
+- Start descriptions with a present-tense verb.
+- Document all parameters with name, type, and description.
+- Include return type and description.
+- Add an example if the function has more than 2 parameters.
+
+## Classes
+- Describe the purpose of the class in 1-2 sentences.
+- Document public properties and methods.
+- Note any required initialization or setup.
+
+## Modules
+- Start with a 1-sentence summary of the module's purpose.
+- List the main exports.
+- Describe relationships to other modules when relevant.
+```
+
+## How Docsy uses the style guide
+
+Docsy reads your style guide before generating any documentation. The AI model treats the guide as a set of instructions that override its default behavior. The more specific your guide, the more consistent the output.
+
+<Note>
+  Changes to your style guide take effect on the next generation run. To apply the new style to existing documentation, trigger a full regeneration from the Docsy dashboard.
+</Note>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Templates" icon="file-code" href="/configuration/templates">
+    Control the structure of generated documentation.
+  </Card>
+  <Card title="Custom rules" icon="list-check" href="/advanced/custom-rules">
+    Add project-specific rules for documentation generation.
+  </Card>
+</CardGroup>
